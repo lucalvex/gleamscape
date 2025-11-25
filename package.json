@@ -1,0 +1,20 @@
+{
+  "name": "trabalho_2",
+  "version": "1.0.0",
+  "description": "[![Package Version](https://img.shields.io/hexpm/v/trabalho_2)](https://hex.pm/packages/trabalho_2) [![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://hexdocs.pm/trabalho_2/)",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "gleam run -t javascript",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "readline-sync": "^1.4.10"
+  }
+}
