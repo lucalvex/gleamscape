@@ -52,6 +52,9 @@ build/dev/javascript/<nome_do_projeto>/
 
 ### Autor 
 **Lucas Alves**
+
 **Sophia Freire**
+
 Projeto Acadêmico - Universidade Estadual de Maringá
+
 Disciplina: Programação Funcional 
