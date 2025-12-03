@@ -22,60 +22,53 @@ pub type EstadoJogo {
   )
 }
 
-// --- INICIALIZAÇÃO (MÁQUINA DO TEMPO: GRÉCIA & FUTURO) ---
+// --- INICIALIZAÇÃO ---
 
 pub fn inicializar() -> EstadoJogo {
-  // 1. Criar Jogador
   let player = jogador.novo_jogador("Viajante", "Laboratório")
 
-  // 2. Objetos
-  // Laboratório
+  // Objetos
   let obj_fusivel =
     objeto.novo_objeto(
       "FusivelQueimado",
-      "Queimado. Precisa ser trocado.",
+      "Queimado. Inútil.",
       "quebrado",
       fn(j) { j },
     )
 
-  // Futuro (Simplificado)
   let obj_capacitor =
     objeto.novo_objeto(
       "CapacitorFluxo",
-      "Uma caixa de energia pulsante.",
+      "Brilha com energia.",
       "intacto",
       fn(j) { jogador.adicionar_item(j, "CapacitorFluxo") },
     )
 
-  // Grécia Antiga (Substituindo Jurássico)
   let obj_caixa =
     objeto.novo_objeto(
       "CaixaDePandora",
-      "Uma caixa ornamentada. Vozes saem dela.",
+      "Sussurros saem dela.",
       "fechada",
       fn(j) {
-        // Abrir a caixa dá dano (maldição)
         jogador.aplicar_efeito_pv(j, -30)
+        // Dano ao tocar
       },
     )
 
-  // 3. Enigmas
+  // Enigmas
   let enigma_conserto =
     enigma.novo_enigma(
-      "A Máquina precisa de energia estável (CapacitorFluxo) para funcionar.",
+      "A máquina precisa de um CapacitorFluxo.",
       "CapacitorFluxo",
-      [
-        "O capacitor está em um tempo onde a tecnologia reina.",
-        "Busque no Futuro.",
-      ],
+      ["Busque no futuro."],
       fn(j) { j },
     )
 
-  // 4. Ambientes
+  // Ambientes
   let lab =
     ambiente.novo_ambiente(
       "Laboratório",
-      "O laboratório central. A Máquina do Tempo fumega no centro.",
+      "Máquina do Tempo (Quebrada).",
       [obj_fusivel],
       ["Grécia Antiga", "Futuro"],
       [enigma_conserto],
@@ -84,7 +77,7 @@ pub fn inicializar() -> EstadoJogo {
   let grecia =
     ambiente.novo_ambiente(
       "Grécia Antiga",
-      "Colunas de mármore branco sob um céu azul. Filósofos debatem ao longe.",
+      "Templo de Zeus.",
       [obj_caixa],
       ["Laboratório"],
       [],
@@ -93,13 +86,12 @@ pub fn inicializar() -> EstadoJogo {
   let futuro =
     ambiente.novo_ambiente(
       "Futuro",
-      "Carros voadores e hologramas gigantes. Tudo é cromado.",
+      "Cyberpunk 2077.",
       [obj_capacitor],
       ["Laboratório"],
       [],
     )
 
-  // Montar o Mundo
   let mundo =
     dict.from_list([
       #("Laboratório", lab),
@@ -110,7 +102,7 @@ pub fn inicializar() -> EstadoJogo {
   EstadoJogo(player, mundo, Jogando, ["Simulação iniciada."])
 }
 
-// --- FUNÇÕES DO MOTOR (ENGINE) ---
+// --- API FUNCIONAL ---
 
 pub fn mover(estado: EstadoJogo, destino: String) -> EstadoJogo {
   let player = estado.jogador
@@ -124,7 +116,8 @@ pub fn mover(estado: EstadoJogo, destino: String) -> EstadoJogo {
             "Viajou para: " <> destino,
           ])
         }
-        False -> EstadoJogo(..estado, log: ["Destino inválido: " <> destino])
+        False ->
+          EstadoJogo(..estado, log: ["Caminho bloqueado para: " <> destino])
       }
     }
     Error(_) -> estado
@@ -155,35 +148,28 @@ pub fn interagir(estado: EstadoJogo, nome_objeto: String) -> EstadoJogo {
 pub fn usar_item(estado: EstadoJogo, item_nome: String) -> EstadoJogo {
   let player = estado.jogador
 
-  // 1. VERIFICAÇÃO DE POSSE: O jogador tem o item?
+  // Verifica se tem o item
   case list.contains(player.inventario, item_nome) {
-    False -> {
-      EstadoJogo(..estado, log: ["Você não possui o item: " <> item_nome])
-    }
-
+    False -> EstadoJogo(..estado, log: ["Você não tem o item: " <> item_nome])
     True -> {
-      // 2. Se tem o item, tenta usar na sala atual
       case dict.get(estado.mundo, player.localizacao) {
         Ok(sala) -> {
           case sala.enigmas {
             [primeiro, ..] -> {
               case item_nome == primeiro.solucao {
                 True -> {
-                  // Regra de Vitória: Tem que ser no Laboratório
                   case player.localizacao == "Laboratório" {
                     True ->
                       EstadoJogo(..estado, status: Vitoria, log: [
-                        "Máquina consertada!",
+                        "VITÓRIA! Linha do tempo restaurada.",
                       ])
-                    False ->
-                      EstadoJogo(..estado, log: ["Item correto, lugar errado."])
+                    False -> EstadoJogo(..estado, log: ["Nada aconteceu."])
                   }
                 }
-                False ->
-                  EstadoJogo(..estado, log: ["Este item não funciona aqui."])
+                False -> EstadoJogo(..estado, log: ["Item errado."])
               }
             }
-            [] -> EstadoJogo(..estado, log: ["Não há o que consertar aqui."])
+            [] -> EstadoJogo(..estado, log: ["Nada para consertar aqui."])
           }
         }
         Error(_) -> estado

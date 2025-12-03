@@ -16,5 +16,13 @@
   "type": "commonjs",
   "dependencies": {
     "readline-sync": "^1.4.10"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucalvex/gleamscape.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lucalvex/gleamscape/issues"
+  },
+  "homepage": "https://github.com/lucalvex/gleamscape#readme"
 }
